@@ -4,21 +4,45 @@
 #include "raylib.h"
 #include <string>
 #include <sstream>
+#include <iomanip>
 
 // convetrt my beloved # color codes into disgusting rgb confusing disgusting2 color code yuck
 inline Color fixColors(const std::string& hex) {
     Color color = {0, 0, 0, 255}; // default
 
-    if (hex.size() != 7 || hex[0] != '#') return color; //not real
+    if (hex.empty() || hex[0] != '#') return color; //not real
 
-    unsigned int r, g, b;
-    std::istringstream(hex.substr(1,2)) >> std::hex >> r;
-    std::istringstream(hex.substr(3,2)) >> std::hex >> g;
-    std::istringstream(hex.substr(5,2)) >> std::hex >> b;
+    std::string h = hex.substr(1);
+    unsigned int r = 0, g = 0, b = 0, a = 255;
+
+    if (h.size() == 3) { // #RGB
+        std::istringstream(std::string(2, h[0])) >> std::hex >> r;
+        std::istringstream(std::string(2, h[1])) >> std::hex >> g;
+        std::istringstream(std::string(2, h[2])) >> std::hex >> b;
+    } 
+    else if (h.size() == 4) { // #RGBA
+        std::istringstream(std::string(2, h[0])) >> std::hex >> r;
+        std::istringstream(std::string(2, h[1])) >> std::hex >> g;
+        std::istringstream(std::string(2, h[2])) >> std::hex >> b;
+        std::istringstream(std::string(2, h[3])) >> std::hex >> a;
+    } 
+    else if (h.size() == 6) { // #RRGGBB
+        std::istringstream(h.substr(0,2)) >> std::hex >> r;
+        std::istringstream(h.substr(2,2)) >> std::hex >> g;
+        std::istringstream(h.substr(4,2)) >> std::hex >> b;
+    } 
+    else if (h.size() == 8) { // #RRGGBBAA
+        std::istringstream(h.substr(0,2)) >> std::hex >> r;
+        std::istringstream(h.substr(2,2)) >> std::hex >> g;
+        std::istringstream(h.substr(4,2)) >> std::hex >> b;
+        std::istringstream(h.substr(6,2)) >> std::hex >> a;
+    } 
+    else return color; //not real
 
     color.r = static_cast<unsigned char>(r);
     color.g = static_cast<unsigned char>(g);
     color.b = static_cast<unsigned char>(b);
+    color.a = static_cast<unsigned char>(a);
 
     return color;
 }
